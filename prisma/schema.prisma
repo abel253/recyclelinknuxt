@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  fullName  String
+  password  String
+  phone     String
+
+  listings Listing[]
+
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
+}
+
+model Listing {
+  id          Int      @id @default(autoincrement())
+  title       String
+  category    String
+  weight      String
+  price       Float
+  location    String
+  description String
+  imageUrl    String?
+  userId      Int
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  messages Message[]
+
+  @@index([userId], map: "Listing_userId_fkey")
+}
+
+model Message {
+  id Int @id @default(autoincrement())
+
+  senderId   Int
+  receiverId Int
+  listingId  Int?
+
+  content String
+  isRead  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  sender   User @relation("SentMessages", fields: [senderId], references: [id])
+  receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id])
+
+  listing Listing? @relation(fields: [listingId], references: [id])
+}
