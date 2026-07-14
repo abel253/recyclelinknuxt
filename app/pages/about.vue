@@ -7,7 +7,7 @@ const focusAreas = [
   { icon: Recycle, title: "Plastic Waste", detail: "Converting discarded plastic into raw synthetic fibers." },
   { icon: Layers, title: "Paper & Cardboard", detail: "Supplying packaging industries with sorted cardboard scrap." },
   { icon: Factory, title: "Scrap Metals", detail: "Aggregating metal for local steel mills." },
-  { icon: Sparkles, title: "E-Waste & Glass", detail: "Safely handling discarded electronics and glass." }
+  { icon: Sparkles, title: "E-Waste & Glass", detailghghgjhghj: "Safely handling discarded electronics and glass." }
 ];
 </script>
 
