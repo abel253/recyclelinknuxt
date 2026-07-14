@@ -10,13 +10,14 @@ datasource db {
 model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
-  createdAt DateTime @default(now())
   fullName  String
   password  String
   phone     String
+  balance   Float    @default(0.0) // ይህ ተጨምሯል
+  role      String   @default("USER") 
+  createdAt DateTime @default(now())
 
-  listings Listing[]
-
+  listings         Listing[]
   sentMessages     Message[] @relation("SentMessages")
   receivedMessages Message[] @relation("ReceivedMessages")
 }
@@ -29,14 +30,15 @@ model Listing {
   price       Float
   location    String
   description String
-  imageUrl    String?
+  imageUrl    String?  @db.LongText // <--- ይህ ዳታቤዙ ትልቅ የምስል ዳታ እንዲቀበል ያደርገዋል
   userId      Int
   createdAt   DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])
 
-  messages Message[]
-
+  messages     Message[]
+  transactions Transaction[]
+  status       String   @default("ACTIVE")
   @@index([userId], map: "Listing_userId_fkey")
 }
 
@@ -56,4 +58,16 @@ model Message {
   receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id])
 
   listing Listing? @relation(fields: [listingId], references: [id])
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  amount    Float // የሽያጩ ዋጋ
+  listingId Int
+  sellerId  Int // ሻጭ
+  buyerId   Int // ገዢ
+  status    String   @default("COMPLETED") // የተጠናቀቀ
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id])
 }

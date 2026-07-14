@@ -2,19 +2,22 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 export default defineEventHandler(async (event) => {
-  // ከ URL ላይ የ user ID ን ይቀበላል
-  const userId = getRouterParam(event, 'id')
-
   try {
     const listings = await prisma.listing.findMany({
       where: {
-        // userId: userId // በ userId ፊልተር ለማድረግ (ዳታቤዝህ ላይ ካለህ)
-        // ለጊዜው ሁሉንም እንዲያሳይ ከፈለግህ ከታች ያለውን ተጠቀም፡
+        // ቁሱ ለገዢዎች እንዲታይ "ACTIVE" መሆን አለበት
+        // አንዴ "Verify" ተደርጎ ሽያጩ ሲጠናቀቅ ስታተሱ ወደ "SOLD" ይቀየራል
+        // ስለዚህ እዚህ ዝርዝር ውስጥ በራሱ ጊዜ አይካተትም (Marketplace ላይ ይጠፋል)
+        status: "ACTIVE" 
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { 
+        createdAt: 'desc' ,
+        include: { user: true }
+      }
     })
     return listings
   } catch (error) {
+    console.error("Fetch Listings Error:", error)
     throw createError({
       statusCode: 500,
       statusMessage: 'መረጃውን ማግኘት አልተቻለም'

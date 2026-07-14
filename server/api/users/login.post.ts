@@ -47,6 +47,7 @@ export default defineEventHandler(async (event) => {
       token: "dummy-jwt-token-for-now", // ለጊዜው የተሰጠ ቶከን
       userId: user.id,
       fullName: user.fullName,
+      role: user.role, 
       message: "Login successful",
     };
 

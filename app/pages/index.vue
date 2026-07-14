@@ -1,13 +1,13 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 
-// Lucide Icons ለ Vue (ከ @lucide/vue መሆኑን አረጋግጥ)
+// Lucide Icons ለ ገጹ ይዘቶች ብቻ
 import {
   ArrowRight, Recycle, Package, Star, Sparkles, 
   Play, ArrowUpRight, Leaf, Shield, Zap, Globe
 } from '@lucide/vue';
 
-// Assets Import (Nuxt ~/ አሊያስን በመጠቀም)
+// Assets Import
 import rec1 from '~/assets/recycle/recycle1.jpg';
 import rec2 from '~/assets/recycle/recycle2.jpg';
 import rec3 from '~/assets/recycle/recycle3.jpg';
@@ -17,12 +17,11 @@ import buyer2 from '~/assets/buyer/buyers2.jpg';
 import buyer3 from '~/assets/buyer/buyers3.jpg';
 import buyer4 from '~/assets/buyer/buyers4.jpg';
 
-// State Management
+// Hero Slider Logic
 const currentHeroImg = ref(0);
 const heroImages = [rec1, rec2, rec3, rec4, rec5];
 let timer = null;
 
-// Hero Slider Logic (React useEffect ምትክ)
 onMounted(() => {
   timer = setInterval(() => {
     currentHeroImg.value = (currentHeroImg.value === heroImages.length - 1) ? 0 : currentHeroImg.value + 1;

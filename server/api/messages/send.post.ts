@@ -1,13 +1,13 @@
-import Pusher from 'pusher'
 import { PrismaClient } from '@prisma/client'
+import Pusher from 'pusher'
 
 const prisma = new PrismaClient()
 
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig() // Nuxt configን ይጠራል
+  const config = useRuntimeConfig() // የNuxt config እዚህ ጋር እናመጣለን
   const body = await readBody(event)
 
-  // Pusherን እዚህ ውስጥ እናስነሳው (ደህንነቱ የተጠበቀ ነው)
+  // ፑሸርን መረጃውን በትክክል እናስረክባለን
   const pusher = new Pusher({
     appId: config.pusherAppId,
     key: config.public.pusherKey,
@@ -17,31 +17,23 @@ export default defineEventHandler(async (event) => {
   })
 
   try {
-    const sId = Number(body.senderId)
-    const rId = Number(body.receiverId)
+    const newMessage = await prisma.message.create({
+  data: {
+    content: body.content,
+    senderId: Number(body.senderId),
+    receiverId: Number(body.receiverId), // ይህ በትክክል መገባቱን ያረጋግጡ
+    listingId: Number(body.listingId)
+  }
+})
 
-    // 1. ዳታቤዝ ውስጥ አስቀምጥ
-    const message = await prisma.message.create({
-      data: {
-        content: body.text, 
-        senderId: sId,
-        receiverId: rId
-      }
-    })
+// ፑሸር መላክ
+await pusher.trigger('chat-channel', 'new-message', {
+  message: newMessage
+})
 
-    // 2. ለ Pusher ንገረው (ይህ ነው በዌብሳይቱ ላይ መታየት ያለበት)
-    console.log("Attempting to trigger Pusher...");
-    await pusher.trigger('chat-channel', 'new-message', {
-      message: message
-    })
-    console.log("Pusher trigger SUCCESS!");
-
-    return message
+    return { success: true, message: newMessage }
   } catch (error: any) {
-    console.error("PUSHER ERROR DETAILS:", error); // ስህተቱን ተርሚናል ላይ ያሳየናል
-    throw createError({
-      statusCode: 500,
-      statusMessage: "Pusher ስህተት፡ " + error.message
-    })
+    console.error("Pusher or DB Error:", error)
+    throw createError({ statusCode: 500, message: error.message })
   }
 })

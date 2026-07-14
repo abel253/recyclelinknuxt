@@ -12,12 +12,13 @@ export default defineNuxtConfig({
     compatibilityVersion: 4,
   }, // <--- እዚህ ጋር ኮማ መኖር አለበት
 
+
   runtimeConfig: {
     pusherAppId: process.env.PUSHER_APP_ID,
     pusherSecret: process.env.PUSHER_SECRET,
     public: {
       pusherKey: process.env.PUSHER_KEY,
-      pusherCluster: process.env.PUSHER_CLUSTER
+      pusherCluster: process.env.PUSHER_CLUSTER,
     }
   }
 })

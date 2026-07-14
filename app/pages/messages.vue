@@ -1,112 +1,124 @@
 <script setup>
-import Pusher from 'pusher-js'
-import { Send, User as UserIcon, ChevronLeft } from 'lucide-vue-next'
+// አስፈላጊ የሆኑ አይኮኖችና ነገሮችን እናምጣ
+import { MessageSquare, ArrowRight, Package, Clock, Loader2 } from 'lucide-vue-next'
+import { ref, onMounted } from 'vue'
 
-const messages = ref([])
-const newMessage = ref('')
 const myId = ref(null)
-const activeChatId = ref(3) // ID 3 ያለው ሰው ዳታቤዝ ውስጥ መኖሩን አረጋግጥ!
-const config = useRuntimeConfig()
+const inbox = ref([])
+const loading = ref(true)
 
-const fetchMessages = async () => {
+// ከባክኤንድ የተላኩሉትን ቻቶች (Threads) ማምጣት
+const fetchInbox = async () => {
   if (!myId.value) return
   try {
-    const data = await $fetch(`/api/messages/${activeChatId.value}`, {
-      query: { senderId: myId.value }
+    const data = await $fetch('/api/messages/inbox', {
+      query: { userId: myId.value }
     })
-    messages.value = data
-    scrollToBottom()
+    inbox.value = data
   } catch (err) {
-    console.error("Fetch error:", err)
+    console.error("Inbox fetching error:", err)
+  } finally {
+    loading.value = false
   }
 }
 
-const scrollToBottom = () => {
-  nextTick(() => {
-    const container = document.querySelector('.chat-container')
-    if (container) container.scrollTop = container.scrollHeight
-  })
-}
-
-const sendMessage = async () => {
-  if (!newMessage.value.trim()) return
-  const textToSend = newMessage.value
-  newMessage.value = ''
-  try {
-    await $fetch('/api/messages/send', {
-      method: 'POST',
-      body: {
-        text: textToSend,
-        senderId: myId.value,
-        receiverId: activeChatId.value
-      }
-    })
-  } catch (err) {
-    alert("ሜሴጁ አልተላከም! ዳታቤዝህ መበራቱን አረጋግጥ።")
-    newMessage.value = textToSend
-  }
-}
-
-onMounted(async () => {
+onMounted(() => {
   if (import.meta.client) {
-    myId.value = localStorage.getItem('userId')
-    await fetchMessages()
-
-    const pusher = new Pusher(config.public.pusherKey, {
-      cluster: 'mt1'
-    })
-    const channel = pusher.subscribe('chat-channel')
-    channel.bind('new-message', (data) => {
-  const msg = data.message
-  console.log("New message received from Pusher:", msg) // ለመፈተሽ ይረዳሃል
-
-  // ሜሴጁ ለእኔ የተላከ መሆኑን ወይም እኔ የላክሁት መሆኑን አረጋግጥ
-  if (msg.receiverId == myId.value || msg.senderId == myId.value) {
-    // ሜሴጁ ቀድሞውኑ ሊስቱ ውስጥ ከሌለ ብቻ ጨምረው
-    const exists = messages.value.some(m => m.id === msg.id)
-    if (!exists) {
-      messages.value.push(msg)
-      scrollToBottom()
+    const storedId = localStorage.getItem('userId')
+    if (storedId) {
+      myId.value = storedId
+      fetchInbox()
+    } else {
+      // Login ካላደረገ ወደ login ገጽ ይሂድ
+      useRouter().push('/login')
     }
   }
 })
-  }
-})
+
+// ሰዓቱን ለማስተካከል (Helper function)
+const formatTime = (date) => {
+  return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
 </script>
 
 <template>
-  <div class="flex h-screen bg-slate-50 overflow-hidden">
-    <!-- Sidebar እዚህ ጋር አለ... -->
-    
-    <div class="flex-1 flex flex-col h-full">
-      <header class="bg-white p-6 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-black uppercase tracking-tight text-slate-800">Chat with Buyer</h3>
-      </header>
-
-      <div class="chat-container flex-1 overflow-y-auto p-6 space-y-4 bg-[#f8fafc]">
-        <div v-if="messages.length === 0" class="text-center py-20 text-slate-300 text-xs font-bold uppercase">
-          No messages yet.
+  <div class="min-h-screen bg-[#F8FAFC] pt-32 px-6 pb-20">
+    <div class="max-w-5xl mx-auto">
+      
+      <!-- ገላጭ ርዕስ -->
+      <div class="flex items-center justify-between mb-12">
+        <div>
+          <h1 class="text-5xl font-black uppercase tracking-tighter text-slate-900">Messages</h1>
+          <p class="text-slate-400 font-medium mt-2">Manage your conversations with buyers and sellers.</p>
         </div>
-        
-        <!-- ማሳሰቢያ፡ እዚህ ጋር msg.content ነው መጠቀም ያለብህ! -->
-        <div v-for="msg in messages" :key="msg.id" 
-          :class="['max-w-[75%] p-4 rounded-[24px] text-sm font-medium shadow-sm', 
-          msg.senderId == myId ? 'ml-auto bg-emerald-600 text-white rounded-br-none' : 'bg-white text-slate-700 rounded-bl-none border border-slate-100']">
-          {{ msg.content }} 
-          <p class="text-[8px] mt-2 opacity-70 font-bold">
-            {{ new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) }}
-          </p>
+        <div class="bg-emerald-50 px-6 py-3 rounded-2xl border border-emerald-100">
+           <span class="text-emerald-600 font-black text-xs uppercase tracking-widest">
+             {{ inbox.length }} Active Chats
+           </span>
         </div>
       </div>
 
-      <div class="p-6 bg-white border-t border-slate-100">
-        <div class="max-w-4xl mx-auto flex gap-4">
-          <input v-model="newMessage" @keyup.enter="sendMessage" placeholder="Type here..." class="flex-1 p-4 bg-slate-50 rounded-2xl outline-none border-2 border-transparent focus:border-emerald-500/20 font-bold text-sm" />
-          <button @click="sendMessage" class="bg-emerald-600 text-white p-4 rounded-2xl hover:scale-105 active:scale-95 transition-all">
-            <Send :size="20" />
-          </button>
-        </div>
+      <!-- Loading መጫኛ አኒሜሽን -->
+      <div v-if="loading" class="flex flex-col items-center justify-center py-32 gap-4">
+         <Loader2 class="animate-spin text-emerald-600" :size="40" />
+         <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">Syncing your inbox...</p>
       </div>
+
+      <!-- መልዕክት ከሌለ የሚታይ (Empty State) -->
+      <div v-else-if="inbox.length === 0" class="bg-white p-24 rounded-[50px] text-center border border-slate-100 shadow-sm">
+        <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-200">
+          <MessageSquare :size="48" />
+        </div>
+        <h3 class="text-2xl font-black uppercase text-slate-900">Your inbox is empty</h3>
+        <p class="text-slate-400 mt-2 font-medium">When you contact a seller or a buyer contacts you, it will appear here.</p>
+      </div>
+
+      <!-- የቻት ዝርዝር (List) -->
+      <div v-else class="grid gap-4">
+        <NuxtLink 
+          v-for="chat in inbox" 
+          :key="chat.id"
+          :to="`/contact/${chat.listingId}?otherId=${chat.otherUserId}`"
+          class="group flex items-center justify-between p-8 bg-white rounded-[40px] border border-transparent hover:border-emerald-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+        >
+          <div class="flex items-center gap-8">
+            <!-- Profile Placeholder -->
+            <div class="relative">
+              <div class="w-20 h-20 bg-slate-900 text-white rounded-3xl flex items-center justify-center text-2xl font-black uppercase shadow-lg group-hover:bg-emerald-600 transition-colors">
+                {{ chat.otherUserName.charAt(0) }}
+              </div>
+              <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 border-4 border-white rounded-full"></div>
+            </div>
+
+            <div class="max-w-md">
+              <div class="flex items-center gap-3 mb-1">
+                <h3 class="font-black text-xl text-slate-900 uppercase tracking-tight">{{ chat.otherUserName }}</h3>
+                <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[9px] font-black uppercase tracking-widest">
+                  {{ chat.listingTitle }}
+                </span>
+              </div>
+              <p class="text-slate-400 font-medium text-sm line-clamp-1 italic">
+                "{{ chat.lastMessage }}"
+              </p>
+            </div>
+          </div>
+          
+          <div class="flex flex-col items-end gap-4">
+             <div class="flex items-center gap-2 text-slate-300">
+                <Clock :size="12" />
+                <span class="text-[10px] font-black uppercase tracking-widest">{{ formatTime(chat.time) }}</span>
+             </div>
+             <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                <ArrowRight :size="20" />
+             </div>
+          </div>
+        </NuxtLink>
+      </div>
+
     </div>
   </div>
 </template>
+
+<style scoped>
+/* ማንኛውም ስክሪፕት እዚህ መሆን የለበትም */
+</style>
