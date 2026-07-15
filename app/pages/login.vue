@@ -68,6 +68,12 @@ const handleLogin = async () => {
         <button type="submit" :disabled="loading" class="w-full py-5 text-white rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-xl bg-slate-900 hover:bg-emerald-600 active:scale-95 disabled:bg-slate-300">
           {{ loading ? 'Verifying...' : 'Sign In' }}
         </button>
+        <div class="mt-10 text-center border-t border-slate-50 pt-8">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+         you have not an account? 
+          <NuxtLink to="/register" class="text-blue-600 font-black hover:underline ml-1">reigster Here</NuxtLink>
+        </p>
+      </div>
       </form>
     </div>
   </div>

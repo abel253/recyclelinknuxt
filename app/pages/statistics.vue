@@ -4,7 +4,9 @@ import {
   DollarSign, Zap, Target, ChevronLeft 
 } from 'lucide-vue-next'
 import { ref, onMounted } from 'vue'
-
+definePageMeta({
+  layout: 'dashboard'
+})
 const stats = ref(null)
 const loading = ref(true)
 const router = useRouter()

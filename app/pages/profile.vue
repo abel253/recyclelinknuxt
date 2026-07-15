@@ -3,7 +3,9 @@ import {
   User, Mail, Phone, Lock, Save, 
   Loader2, Camera, CheckCircle2, ShieldCheck, ChevronLeft 
 } from 'lucide-vue-next'
-
+definePageMeta({
+  layout: 'dashboard'
+})
 const router = useRouter()
 const myId = ref(null)
 const isLoading = ref(true)

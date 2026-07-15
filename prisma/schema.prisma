@@ -71,3 +71,21 @@ model Transaction {
 
   listing Listing @relation(fields: [listingId], references: [id])
 }
+model Company {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique @default("main")
+  name        String
+  heroTitle   String
+  description String   @db.Text
+  mission     String?  @db.Text     // አዲስ የተጨመረ
+  vision      String?  @db.Text     // አዲስ የተጨመረ
+  heroImage   String?  @db.LongText 
+  themeColor  String   @default("#059669")
+  
+  stats       Json?    
+  features    Json?    
+  coreValues  Json?    // አዲስ የተጨመረ [{ "title": "Trust", "description": "..." }]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

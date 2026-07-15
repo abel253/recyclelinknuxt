@@ -98,18 +98,18 @@ onMounted(() => { fetchMyListings() })
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-[#F8FAFC] font-sans text-slate-900 overflow-hidden">
+  <div class="flex h-screen bg-[#F8FAFC] font-sans text-slate-900 overflow-hidden">
     
     <!-- 1. SIDE NAVIGATION (FULL HEIGHT) -->
-    <aside class="hidden lg:flex flex-col w-[300px] bg-white border-r border-slate-100 p-8 h-screen sticky top-0">
+     <aside class="hidden lg:flex flex-col w-[300px] bg-white border-r border-slate-100 p-8 h-full flex-shrink-0">
       <div class="flex items-center gap-3 mb-16">
-        <div class="bg-emerald-600 p-2 rounded-xl text-white shadow-lg shadow-emerald-200">
+        <div class="bg-emerald-600 p-2 rounded-xl text-white shadow-lg">
            <LayoutDashboard :size="20" />
         </div>
         <span class="text-xl font-black uppercase tracking-tighter text-blue-900">Dashboard</span>
       </div>
 
-      <nav class="flex-1 space-y-2">
+       <nav class="flex-1 space-y-2 overflow-y-auto custom-scrollbar">
         <NuxtLink v-for="link in [
           {n:'Overview', i:LayoutDashboard, p:'/dashboard'},
           {n:'My Listings', i:Package, p:'/listings'},
@@ -133,7 +133,7 @@ onMounted(() => { fetchMyListings() })
     </aside>
 
     <!-- 2. MAIN CONTENT AREA -->
-    <div class="flex-1 overflow-y-auto h-screen custom-scrollbar">
+    <div class="flex-1 h-full overflow-y-auto custom-scrollbar">
       <main class="max-w-[1600px] mx-auto px-6 md:px-12 py-10">
         
         <!-- Welcome Section -->
@@ -250,8 +250,8 @@ onMounted(() => { fetchMyListings() })
               <div class="absolute -right-4 -bottom-4 opacity-10"><Package :size="120" /></div>
               <h3 class="text-xl font-black uppercase tracking-tight leading-tight">Professional <br/> Marketplace</h3>
               <p class="text-[10px] font-bold text-emerald-50 uppercase tracking-widest mt-4 leading-relaxed opacity-80">Access premium industrial buyers and secure top market rates.</p>
-              <button class="mt-8 bg-white text-emerald-600 px-6 py-3 rounded-xl font-black uppercase text-[9px] tracking-widest flex items-center gap-2 hover:bg-slate-900 hover:text-white transition-all">
-                Go to Market <ArrowUpRight :size="14" />
+            <button @click="router.push('/marketplace')" class="mt-8 bg-white text-emerald-600 px-8 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest flex items-center gap-2 transition-all shadow-xl shadow-emerald-600/20 active:scale-95">
+                <ArrowUpRight :size="16" /> Go to Marketplace
               </button>
             </div>
           </div>

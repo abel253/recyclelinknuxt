@@ -11,6 +11,9 @@ const myListings = ref([])
 const loading = ref(true)
 const searchQuery = ref('')
 
+definePageMeta({
+  layout: 'dashboard'
+})
 // --- ዳታ ማምጣት (Data Fetching) ---
 const fetchMyListings = async () => {
   if (process.client) {

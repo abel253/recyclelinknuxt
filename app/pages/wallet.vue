@@ -1,6 +1,8 @@
 <script setup>
 import {  Download,Printer,Wallet, CheckCircle2, ArrowDownRight, Package, Loader2, TrendingUp } from 'lucide-vue-next'
-
+definePageMeta({
+  layout: 'dashboard'
+})
 const router = useRouter()
 const transactions = ref([])
 const myId = ref(null)
@@ -178,7 +180,7 @@ onMounted(() => fetchWalletData())
 @media print {
   /* ከሪፖርቱ ውጭ ያሉ ነገሮችን ደብቅ */
   aside, nav, button {
-    display: none !important;
+    display: none !important; 
   }
   
   /* ዋናው ክፍል ሙሉ ስክሪን እንዲሆን */
@@ -192,7 +194,7 @@ onMounted(() => fetchWalletData())
   }
 }
 div{
-max-width: 100% !important; rgba(13, 14, 13, 0.03)
+max-width: 100% !important; 
 
 }
 </style>

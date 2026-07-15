@@ -2,7 +2,9 @@
 // አስፈላጊ የሆኑ አይኮኖችና ነገሮችን እናምጣ
 import { MessageSquare, ArrowRight, Package, Clock, Loader2 } from 'lucide-vue-next'
 import { ref, onMounted } from 'vue'
-
+definePageMeta({
+  layout: 'dashboard'
+})
 const myId = ref(null)
 const inbox = ref([])
 const loading = ref(true)

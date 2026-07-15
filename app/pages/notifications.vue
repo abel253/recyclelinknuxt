@@ -1,6 +1,8 @@
 <script setup>
 import { Bell, MessageSquare, Wallet, ShieldCheck, Trash2, Check, ChevronLeft, Loader2 } from 'lucide-vue-next'
-
+definePageMeta({
+  layout: 'dashboard'
+})
 const router = useRouter()
 const notifications = ref([])
 const loading = ref(true)
